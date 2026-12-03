@@ -1,3 +1,4 @@
+import csv
 from utils import get_valid_int, get_non_empty_input, save_employees
 from employee import Employee
 
@@ -43,12 +44,67 @@ def enter_employee_details():
     print(f"{name} added.\n")
 
 
+
 def show_all_employees():
+
+    # Check if employees exist
     if not employees:
         print("No employees added yet.")
         return
-    for employee in employees:
+
+    # Display sorting options
+    print("\n========== Sort Employees ==========")
+    print("1. View without sorting")
+    print("2. Sort by salary (low to high)")
+    print("3. Sort by salary (high to low)")
+    print("4. Sort by age (youngest to oldest)")
+    print("5. Sort by age (oldest to youngest)")
+    print("6. Sort by department (A-Z)")
+
+    choice = input("Enter your choice: ").strip()
+
+    # Sort employees based on user selection
+    if choice == "1":
+        sorted_employees = employees
+
+    elif choice == "2":
+        sorted_employees = sorted(
+            employees, key=lambda employee: employee.salary
+        )
+
+    elif choice == "3":
+        sorted_employees = sorted(
+            employees, key=lambda employee: employee.salary,
+            reverse=True
+        )
+
+    elif choice == "4":
+        sorted_employees = sorted(
+            employees, key=lambda employee: employee.employee_age
+        )
+
+    elif choice == "5":
+        sorted_employees = sorted(
+            employees, key=lambda employee: employee.employee_age,
+            reverse=True
+        )
+
+    elif choice == "6":
+        sorted_employees = sorted(
+            employees,
+            key=lambda employee: employee.employee_department.lower()
+        )
+
+    else:
+        print("Invalid sorting option. Please try again.")
+        return
+
+    # Display the sorted employee records
+    print("\n========== Employee List ==========")
+
+    for employee in sorted_employees:
         employee.display_employee()
+
 
 
 def update_employee_details():
@@ -177,3 +233,38 @@ def statistics():
 
     for dept, count in department_counts.items():
          print(f"  {dept:<20} : {count}")
+
+# Export employee records to a CSV file
+def export_employees_csv():
+
+    # Check if employee records exist
+    if not employees:
+        print("No employees to export.")
+        return
+
+    try:
+        # Create the CSV file
+        with open("employees.csv", "w", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+
+            # Write column headers
+            writer.writerow([
+                "ID", "Name", "Age",
+                "Department", "Salary", "Skills"
+            ])
+
+            # Write each employee's information
+            for employee in employees:
+                writer.writerow([
+                    employee.employee_id,
+                    employee.employee_name,
+                    employee.employee_age,
+                    employee.employee_department,
+                    employee.salary,
+                    ", ".join(employee.employee_skills)
+                ])
+
+        print("Employee records successfully exported to employees.csv.")
+
+    except OSError as error:
+        print(f"Error exporting employee records: {error}")
